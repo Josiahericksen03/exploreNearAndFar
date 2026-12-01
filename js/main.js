@@ -77,6 +77,15 @@
   }
 
   var form = document.getElementById("trip-form");
+  var status = document.getElementById("form-status");
+  var params = new URLSearchParams(window.location.search);
+
+  if (status && params.get("sent") === "1") {
+    status.textContent =
+      "Thank you — your message was sent. Faith or Rob will reply within one business day.";
+    status.focus();
+  }
+
   if (!form) return;
 
   var tripLabels = {
@@ -88,30 +97,34 @@
     other: "Other vacation",
   };
 
-  form.addEventListener("submit", function (event) {
-    event.preventDefault();
+  function selectedTripLabels() {
+    return Array.prototype.slice
+      .call(form.querySelectorAll('input[name="trip-type"]:checked'))
+      .map(function (box) {
+        return tripLabels[box.value] || box.value;
+      });
+  }
+
+  function validateForm() {
     var valid = true;
     form.querySelectorAll(".form-group[data-required]").forEach(function (group) {
       if (group.hasAttribute("data-trip-types")) {
         var any = group.querySelectorAll('input[type="checkbox"]:checked').length > 0;
-        if (!any) {
-          group.classList.add("invalid");
-          valid = false;
-        } else {
-          group.classList.remove("invalid");
-        }
+        group.classList.toggle("invalid", !any);
+        if (!any) valid = false;
         return;
       }
       var input = group.querySelector("input, select, textarea");
-      if (!input || !String(input.value || "").trim()) {
-        group.classList.add("invalid");
-        valid = false;
-      } else {
-        group.classList.remove("invalid");
-      }
+      var empty = !input || !String(input.value || "").trim();
+      group.classList.toggle("invalid", empty);
+      if (empty) valid = false;
     });
-    var status = document.getElementById("form-status");
-    if (!valid) {
+    return valid;
+  }
+
+  form.addEventListener("submit", function (event) {
+    if (!validateForm()) {
+      event.preventDefault();
       if (status) {
         status.textContent = "A few required fields are still empty — they are marked below.";
         status.focus();
@@ -119,45 +132,45 @@
       return;
     }
 
-    var name = (form.querySelector("#name") || {}).value || "";
-    var email = (form.querySelector("#email") || {}).value || "";
-    var phone = (form.querySelector("#phone") || {}).value || "";
-    var message = (form.querySelector("#message") || {}).value || "";
-    var selected = Array.prototype.slice
-      .call(form.querySelectorAll('input[name="trip-type"]:checked'))
-      .map(function (box) {
-        return tripLabels[box.value] || box.value;
-      });
+    var summary = form.querySelector("#trip-types-summary");
+    if (summary) {
+      summary.value = selectedTripLabels().join(", ");
+    }
 
-    var body =
-      "Name: " +
-      name.trim() +
-      "\n" +
-      "Email: " +
-      email.trim() +
-      "\n" +
-      "Phone: " +
-      (phone.trim() || "(not provided)") +
-      "\n" +
-      "Interested in: " +
-      selected.join(", ") +
-      "\n\n" +
-      "Message:\n" +
-      message.trim();
+    /* Local preview: Netlify Forms only works after deploy — fall back to mailto. */
+    var host = window.location.hostname;
+    var onNetlify =
+      host.indexOf("netlify.app") !== -1 ||
+      host.indexOf("netlify.com") !== -1 ||
+      (host.indexOf("explorenearandfar") !== -1 && host !== "localhost");
 
-    var mailto =
-      "mailto:explorenearandfartravel@gmail.com" +
-      "?subject=" +
-      encodeURIComponent("Trip inquiry from " + name.trim()) +
-      "&body=" +
-      encodeURIComponent(body);
-
-    window.location.href = mailto;
-
-    if (status) {
-      status.textContent =
-        "Opening your email to explorenearandfartravel@gmail.com with your message and selected trip types. If nothing opens, email us directly.";
-      status.focus();
+    if (!onNetlify && (host === "localhost" || host === "127.0.0.1")) {
+      event.preventDefault();
+      var name = (form.querySelector("#name") || {}).value || "";
+      var email = (form.querySelector("#email") || {}).value || "";
+      var phone = (form.querySelector("#phone") || {}).value || "";
+      var message = (form.querySelector("#message") || {}).value || "";
+      var body =
+        "Name: " +
+        name.trim() +
+        "\nEmail: " +
+        email.trim() +
+        "\nPhone: " +
+        (phone.trim() || "(not provided)") +
+        "\nInterested in: " +
+        selectedTripLabels().join(", ") +
+        "\n\nMessage:\n" +
+        message.trim();
+      window.location.href =
+        "mailto:explorenearandfartravel@gmail.com?subject=" +
+        encodeURIComponent("Trip inquiry from " + name.trim()) +
+        "&body=" +
+        encodeURIComponent(body);
+      if (status) {
+        status.textContent =
+          "Local preview: opening your email app. On the live Netlify site, messages are delivered automatically.";
+        status.focus();
+      }
     }
   });
 })();

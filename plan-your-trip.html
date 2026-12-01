@@ -8,7 +8,7 @@
   <meta name="page-type" content="service">
   <meta name="site-kind" content="other">
   <link rel="icon" href="assets/logo-explore-near-and-far.png" type="image/png">
-  <link rel="stylesheet" href="css/styles.css?v=23">
+  <link rel="stylesheet" href="css/styles.css?v=28">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -52,7 +52,12 @@
       <div class="paper-inner split split--top">
         <div class="form-panel">
           <div id="form-status" class="prose" tabindex="-1" role="status" aria-live="polite"></div>
-          <form id="trip-form" action="#" method="post" novalidate>
+          <form id="trip-form" name="trip-inquiry" method="POST" action="/plan-your-trip.html?sent=1" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+            <input type="hidden" name="form-name" value="trip-inquiry">
+            <input type="hidden" name="trip-types-summary" id="trip-types-summary" value="">
+            <p class="form-honeypot" aria-hidden="true">
+              <label>Don’t fill this out if you’re human: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+            </p>
             <div class="form-group" data-required>
               <label for="name">Your name</label>
               <input type="text" id="name" name="name" autocomplete="name" required>
@@ -88,7 +93,7 @@
         </div>
         <div>
           <div class="media-frame media-frame--aside">
-            <img src="assets/photos/plan-faith-rob.jpg" alt="Faith and Rob at Fisherman’s Bastion in Budapest">
+            <img src="assets/photos/plan-faith-rob.jpg?v=4" alt="Faith and Rob at Fisherman’s Bastion in Budapest">
           </div>
           <div class="prose">
             <h2>Prefer to talk?</h2>
@@ -146,6 +151,6 @@
     </div>
     <p class="footer-bottom">&copy; <span class="js-year"></span> Explore Near and Far Travel, LLC.</p>
   </footer>
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=2"></script>
 </body>
 </html>
